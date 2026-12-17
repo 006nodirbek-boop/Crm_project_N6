@@ -5,6 +5,7 @@ import { CentersModule } from './modules/centers/centers.module';
 import { CreatorsModule } from './modules/creators/creators.module';
 import { PrismaService } from './core/database/prisma.service';
 import { PrismaModule } from './core/database/prisma.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -12,7 +13,8 @@ import { PrismaModule } from './core/database/prisma.module';
     PrismaModule,
     EmailModule,
     CentersModule,
-    CreatorsModule
+    CreatorsModule,
+    AuthModule
   ],
   
 })
