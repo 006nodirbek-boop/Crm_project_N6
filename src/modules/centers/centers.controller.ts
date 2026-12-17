@@ -8,6 +8,6 @@ export class CentersController {
 
     @Post()
     createCenter(@Body() payload : CreateCenterDto){
-
+        return this.centerService.createCenter(payload)
     }
 }
