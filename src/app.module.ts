@@ -6,6 +6,7 @@ import { CreatorsModule } from './modules/creators/creators.module';
 import { PrismaService } from './core/database/prisma.service';
 import { PrismaModule } from './core/database/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { RedisModule } from './common/redis/redis.module';
 
 @Module({
   imports: [
@@ -14,7 +15,8 @@ import { AuthModule } from './modules/auth/auth.module';
     EmailModule,
     CentersModule,
     CreatorsModule,
-    AuthModule
+    AuthModule,
+    RedisModule
   ],
   
 })

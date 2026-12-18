@@ -15,15 +15,16 @@ import { EmailService } from "./email.service";
                 }
             },
             defaults:{
-                from:"N6 01.02.nodirbek@gmail.com"
+                from:"N6 <01.02.nodirbek@gmail.com>"
             },
             template:{
-                dir: join(process.cwd(), "src","template"),
+                dir: join(process.cwd(), "src","templates"),
                 adapter: new HandlebarsAdapter()
             }
         })
     ],
-    providers:[EmailService]
+    providers:[EmailService],
+    exports: [EmailService]
 })
 
 export class EmailModule{}
