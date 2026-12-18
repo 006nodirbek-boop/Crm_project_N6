@@ -1,5 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { CreatorsService } from './creators.service';
+import { CreateCreatorDto } from './dto/create.creator.dto';
 
 @Controller('creators')
 export class CreatorsController {
