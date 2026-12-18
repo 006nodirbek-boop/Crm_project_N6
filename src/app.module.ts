@@ -3,10 +3,10 @@ import { ConfigModule } from '@nestjs/config';
 import { EmailModule } from './common/email/email.module';
 import { CentersModule } from './modules/centers/centers.module';
 import { CreatorsModule } from './modules/creators/creators.module';
-import { PrismaService } from './core/database/prisma.service';
 import { PrismaModule } from './core/database/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { RedisModule } from './common/redis/redis.module';
+import { SeederModule } from './core/seed/seeder.module';
 
 @Module({
   imports: [
@@ -16,7 +16,8 @@ import { RedisModule } from './common/redis/redis.module';
     CentersModule,
     CreatorsModule,
     AuthModule,
-    RedisModule
+    RedisModule,
+    SeederModule
   ],
   
 })
