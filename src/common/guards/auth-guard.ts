@@ -19,7 +19,7 @@ export class AuthGuard implements CanActivate{
 
             token = token.split(" ")[1]
 
-            let user = this.jwtService.verify(token,{ secret: process.env.SECRET_KEY})
+            let user = this.jwtService.verify(token,{ secret: process.env.JWT_SECRET})
             req.user = user
             return true
         } catch (error) {

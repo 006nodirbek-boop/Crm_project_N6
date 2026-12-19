@@ -6,6 +6,15 @@ import { PrismaService } from '../../core/database/prisma.service';
 export class CentersService {
     constructor(private prisma : PrismaService){}
 
+
+    async getAllCenters(){
+        let centers = await this.prisma.center.findMany()
+
+        return{
+            success : true,
+            data : centers
+        }
+    }
     async createCenter(payload : CreateCenterDto){
         let existCenter = await this.prisma.center.findFirst({
             where:{
