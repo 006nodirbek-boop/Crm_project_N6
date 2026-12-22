@@ -1,6 +1,8 @@
 import { PrismaService } from '@/core/database/prisma.service';
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBranchDto } from './dto/create.dto';
+import { Roles } from '../../../generated/prisma/enums';
+import { UpdateBranchDto } from './dto/update.dto';
 
 @Injectable()
 export class BranchesService {
@@ -20,6 +22,7 @@ export class BranchesService {
         }
     }
 
+    
     async createBranch(payload : CreateBranchDto, user:{center_id : number}){
         let existBranch = await this.prisma.branch.findFirst({
             where:{
@@ -47,4 +50,96 @@ export class BranchesService {
             message:"Branch created!"
         }
     }
+
+
+
+    async updateBranch(
+        id: number,
+        payload: UpdateBranchDto,
+        user: { center_id: number },
+        ) {
+        const branch = await this.prisma.branch.findFirst({
+            where: {
+                id,
+                center_id: user.center_id,
+            },
+        });
+
+        if (!branch) {
+            throw new NotFoundException('Branch not found');
+        }
+
+        if (payload.name) {
+            const branchWithName = await this.prisma.branch.findFirst({
+                where: {
+                    name: payload.name,
+                    id: { not: id },
+                },
+            });
+
+            if (branchWithName) {
+                throw new ConflictException('Branch name already exists');
+            }
+        }
+
+        if (payload.phone) {
+            const branchWithPhone = await this.prisma.branch.findFirst({
+                where: {
+                    phone: payload.phone,
+                    id: { not: id },
+                },
+            });
+    
+            if (branchWithPhone) {
+                throw new ConflictException('Branch phone already exists');
+            }
+        }
+
+        const updatedBranch = await this.prisma.branch.update({
+            where: { id },
+            data: payload,
+        });
+
+        return {
+            success: true,
+            message: 'Branch updated successfully',
+            data: updatedBranch,
+        };
+    }
+
+
+
+    async deleteBranch(
+        id: number,
+        user: { center_id: number },
+    ) {
+        const branch = await this.prisma.branch.findFirst({
+            where: {
+                id,
+                center_id: user.center_id,
+                status: 'active',
+            },
+        });
+
+        if (!branch) {
+            throw new NotFoundException('Branch not found');
+        }
+
+        const deletedBranch = await this.prisma.branch.update({
+            where: {
+                id,
+            },
+            data: {
+                status: 'inactive',
+            },
+        });
+
+        return {
+            success: true,
+            message: 'Branch deleted successfully',
+            data: deletedBranch,
+        };
+    }
+
+
 }

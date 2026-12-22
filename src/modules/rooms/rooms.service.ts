@@ -1,44 +1,43 @@
 import { PrismaService } from '@/core/database/prisma.service';
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { CreateRoomDto } from './dto/dto';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { CreateRoomDto, UpdateRoomDto } from './dto/dto';
 import { Roles, Status } from '../../../generated/prisma/enums';
 
 @Injectable()
 export class RoomsService {
     constructor(private prisma : PrismaService){ }
 
-    private async checkBranch (user : {branch_id:number,center_id : number, role : Roles},branch_id : number){
-        let existBranch = await this.prisma.branch.findFirst({
-            where:{
-                id : branch_id
-            }
-        })
     
+    private async checkBranch(user: {branch_id: number;center_id: number;role: Roles;},branch_id: number,) {
+        const existBranch = await this.prisma.branch.findFirst({
+            where: {
+                id: branch_id,
+            },
+        });
+
         if (!existBranch) {
-            throw new NotFoundException("Branch not found with this branchId")
+            throw new NotFoundException(
+                'Branch not found with this branchId',
+            );
         }
-    
-        if(user.role == Roles.admin && user.branch_id != branch_id){
-            throw new ForbiddenException("You have'nt permission to this branch")
+
+        if (
+            user.role === Roles.admin &&
+            user.branch_id !== branch_id
+        ) {
+            throw new ForbiddenException(
+                'You do not have permission to access this branch',
+            );
         }
-    
-        if (user.role == Roles.creator) {
-            let existBranches = await this.prisma.branch.findMany({
-                where:{
-                    center_id : user.center_id
-                },
-                select:{
-                    id : true
-                }
-            })
-    
-            let branchIds = existBranches.map(branch => branch.id)
-    
-            if (!branchIds.includes(branch_id)) {
-                throw new ForbiddenException("You can not create course to this branch")
-            }
+
+        if (
+            user.role === Roles.creator &&
+            existBranch.center_id !== user.center_id
+        ) {
+            throw new ForbiddenException(
+                'You do not have permission to access this branch',
+            );
         }
-    
     }
 
     async getRooms(branchId:number, user:{
@@ -102,4 +101,89 @@ export class RoomsService {
             message: "Room created successfully"
         }
     }
+
+    async updateRoom( id: number,payload: UpdateRoomDto,user: { branch_id: number; center_id: number; role: Roles;},) {
+        const room = await this.prisma.room.findFirst({
+            where: {
+                id,
+                status: Status.active,
+            },
+        });
+
+        if (!room) {
+            throw new NotFoundException('Room not found');
+        }
+
+        await this.checkBranch(user, room.branch_id);
+
+        const branchId = payload.branch_id ?? room.branch_id;
+        const roomName = payload.name ?? room.name;
+
+        await this.checkBranch(user, branchId);
+
+        const existRoom = await this.prisma.room.findFirst({
+            where: {
+                name: roomName,
+                branch_id: branchId,
+                id: {
+                    not: id,
+                },
+            },
+        });
+
+        if (existRoom) {
+            throw new ConflictException(
+                'Room already exists with this name',
+            );
+        }
+
+        const updatedRoom = await this.prisma.room.update({
+            where: {
+                id,
+            },
+            data: {
+                ...payload,
+            },
+        });
+
+        return {
+            success: true,
+            message: 'Room updated successfully',
+            data: updatedRoom,
+        };
+    }
+
+
+
+    async deleteRoom(id: number, user: { branch_id: number; center_id: number; role: Roles;},) {
+        const room = await this.prisma.room.findFirst({
+            where: {
+                id,
+                status: Status.active,
+            },
+        });
+
+        if (!room) {
+            throw new NotFoundException('Room not found');
+        }
+
+        await this.checkBranch(user, room.branch_id);
+
+        const deletedRoom = await this.prisma.room.update({
+            where: {
+                id,
+            },
+            data: {
+                status: Status.inactive,
+            },
+        });
+
+        return {
+            success: true,
+            message: 'Room deleted successfully',
+            data: deletedRoom,
+        };
+    }
+
+
 }

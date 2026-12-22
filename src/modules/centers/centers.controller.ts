@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { CentersService } from './centers.service';
 import { CreateCenterDto } from './dto/create.center.dto';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
@@ -6,6 +6,7 @@ import { AuthGuard } from '@/common/guards/auth-guard';
 import { Roles } from '../../../generated/prisma/enums';
 import { RoleGuard } from '@/common/guards/role-guard';
 import { RolesGuard } from '@/common/decorators/roles';
+import { UpdateCenterDto } from './dto/update.center.dto';
 
 @ApiBearerAuth()
 @Controller('centers')
@@ -33,5 +34,18 @@ export class CentersController {
     }
 
 
-    
+    @ApiOperation({
+        summary: `${Roles.superadmin}`,
+    })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.superadmin)
+    @Patch(':id')
+    updateCenter(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() payload: UpdateCenterDto,
+    ) {
+        return this.centerService.updateCenter(id, payload);
+    }
+
+
 }

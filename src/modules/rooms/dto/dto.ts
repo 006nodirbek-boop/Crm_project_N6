@@ -1,5 +1,5 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsNumber, IsString } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsNumber, IsOptional, IsString } from "class-validator";
 
 export class CreateRoomDto {
     @ApiProperty()
@@ -13,4 +13,23 @@ export class CreateRoomDto {
     @ApiProperty()
     @IsNumber()
     capacity: number;
+}
+
+
+
+export class UpdateRoomDto {
+    @ApiPropertyOptional()
+    @IsOptional()
+    @IsString()
+    name?: string;
+
+    @ApiPropertyOptional()
+    @IsOptional()
+    @IsNumber()
+    branch_id?: number;
+
+    @ApiPropertyOptional()
+    @IsOptional()
+    @IsNumber()
+    capacity?: number;
 }

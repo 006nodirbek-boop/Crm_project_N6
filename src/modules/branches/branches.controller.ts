@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { BranchesService } from './branches.service';
 import { CreateBranchDto } from './dto/create.dto';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
@@ -7,6 +7,8 @@ import { RolesGuard } from '@/common/decorators/roles';
 import { AuthGuard } from '@/common/guards/auth-guard';
 import { RoleGuard } from '@/common/guards/role-guard';
 import type { Request } from 'express';
+import { UpdateBranchDto } from './dto/update.dto';
+
 
 @ApiBearerAuth()
 @Controller('branches')
@@ -25,6 +27,7 @@ export class BranchesController {
         return this.branchService.getMyBranches(req.user);
     }
 
+
     @ApiOperation({
         summary:`${Roles.creator},${Roles.admin}`
     })
@@ -37,4 +40,37 @@ export class BranchesController {
     ){
         return this.branchService.createBranch(payload, req.user);
     }
+
+
+
+    @ApiOperation({
+        summary: `${Roles.creator},${Roles.admin}`,
+    })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Patch(':id')
+    updateBranch(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() payload: UpdateBranchDto,
+        @Req() req: Request & { user: { center_id: number } },
+    ) {
+        return this.branchService.updateBranch(id, payload, req.user);
+    }
+
+
+
+    @ApiOperation({
+        summary: `${Roles.creator},${Roles.admin}`,
+    })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Delete(':id')
+    deleteBranch(
+        @Param('id', ParseIntPipe) id: number,
+        @Req() req: Request & { user: { center_id: number } },
+    ) {
+        return this.branchService.deleteBranch(id, req.user);
+    }
+    
+
 }
