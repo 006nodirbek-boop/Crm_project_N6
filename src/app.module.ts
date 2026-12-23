@@ -10,6 +10,7 @@ import { SeederModule } from './core/seed/seeder.module';
 import { BranchesModule } from './modules/branches/branches.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { RoomsModule } from './modules/rooms/rooms.module';
+import { TeachersModule } from './modules/teachers/teachers.module';
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { RoomsModule } from './modules/rooms/rooms.module';
     SeederModule,
     BranchesModule,
     CoursesModule,
-    RoomsModule
+    RoomsModule,
+    TeachersModule
   ],
   
 })
