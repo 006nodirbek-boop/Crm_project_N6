@@ -16,6 +16,24 @@ export class CentersService {
         }
     }
 
+    async getCenterById(id: number) {
+        const center = await this.prisma.center.findFirst({
+            where: {
+                id,
+                status: 'active'
+            }
+        });
+
+        if (!center) {
+            throw new NotFoundException('Center not found');
+        }
+
+        return {
+            success: true,
+            data: center
+        };
+    }
+
     async createCenter(payload : CreateCenterDto){
         let existCenter = await this.prisma.center.findFirst({
             where:{
@@ -78,6 +96,33 @@ export class CentersService {
             success: true,
             message: 'Center updated successfully',
             data: updatedCenter,
+        };
+    }
+
+    async deleteCenter(id: number) {
+        const center = await this.prisma.center.findFirst({
+            where: {
+                id,
+                status: 'active'
+            }
+        });
+
+        if (!center) {
+            throw new NotFoundException('Center not found');
+        }
+    
+        await this.prisma.center.update({
+            where: {
+                id
+            },
+            data: {
+                status: 'inactive'
+            }
+        });
+
+        return {
+            success: true,
+            message: 'Center deleted successfully!'
         };
     }
 

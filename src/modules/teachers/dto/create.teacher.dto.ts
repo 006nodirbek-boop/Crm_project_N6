@@ -16,9 +16,6 @@ export class CreateTeacherDto{
     email:string
 
     @ApiProperty()
-    branch_id:number
-
-    @ApiProperty()
     @IsEnum(Roles)
     role:Roles
 

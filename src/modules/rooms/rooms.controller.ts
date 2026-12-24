@@ -15,6 +15,25 @@ export class RoomsController {
     constructor(private readonly roomService: RoomsService){ }
 
     @ApiOperation({
+        summary: `${Roles.admin},${Roles.creator}`,
+    })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.admin, Roles.creator)
+    @Get('all')
+    getAllRooms(
+        @Req() req: Request & {
+            user: {
+                branch_id: number;
+                center_id: number;
+            role: Roles;
+            };
+        }
+    ) {
+        return this.roomService.getAllRooms(req.user);
+    }
+
+
+    @ApiOperation({
         summary:`${Roles.admin},${Roles.creator}`,
     })
     @UseGuards(AuthGuard, RoleGuard)

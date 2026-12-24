@@ -40,6 +40,23 @@ export class RoomsService {
         }
     }
 
+    async getAllRooms(user: {
+        branch_id: number;
+        center_id: number;
+        role: Roles;
+    }) {
+        const rooms = await this.prisma.room.findMany({
+            where: {
+                branch_id: user.branch_id
+            }
+        });
+
+        return {
+            success: true,
+            data: rooms
+        };
+    }
+
     async getRooms(branchId:number, user:{
         branch_id: number;
         center_id: number;
@@ -63,6 +80,7 @@ export class RoomsService {
             data:rooms
         }
     }
+
 
     async createRoom(payload : CreateRoomDto, user: { branch_id: number, center_id: number, role: Roles}){
         let existBranch = await this.prisma.branch.findFirst({

@@ -17,6 +17,24 @@ export class CoursesController {
     @ApiOperation({
         summary: `${Roles.admin}, ${Roles.creator}`,
     })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.admin, Roles.creator)
+    @Get('all')
+    getAllCourses(
+        @Req() req: Request & {
+            user: {
+                branch_id: number;
+                center_id: number;
+                role: Roles;
+            };
+        }
+    ) {
+        return this.courseService.getAllCourses(req.user);
+    }
+
+    @ApiOperation({
+        summary: `${Roles.admin}, ${Roles.creator}`,
+    })
     @UseGuards(AuthGuard,RoleGuard)
     @RolesGuard(Roles.admin,Roles.creator)
     @Get(':branchId')

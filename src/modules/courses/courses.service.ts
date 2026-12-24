@@ -42,6 +42,22 @@ export class CoursesService {
 
     // }
 
+    async getAllCourses(user: {
+        branch_id: number;
+        center_id: number;
+        role: Roles;
+    }) {
+        const courses = await this.prisma.course.findMany({
+            where: {
+                branch_id: user.branch_id,
+            },
+        });
+
+        return {
+            success: true,
+            data: courses,
+        };
+    }
 
     private async checkBranch(user: { branch_id: number;center_id: number;role: Roles;},branch_id: number,) {
         const existBranch = await this.prisma.branch.findFirst({

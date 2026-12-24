@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { CentersService } from './centers.service';
 import { CreateCenterDto } from './dto/create.center.dto';
 import { ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
@@ -24,6 +24,18 @@ export class CentersController {
     }
 
     @ApiOperation({
+        summary: `${Roles.superadmin}`
+    })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.superadmin)
+    @Get(':id')
+    getCenterById(
+        @Param('id', ParseIntPipe) id: number
+    ) {
+        return this.centerService.getCenterById(id);
+    }
+
+    @ApiOperation({
         summary:`${Roles.superadmin}`
     })
     @UseGuards(AuthGuard,RoleGuard)
@@ -45,6 +57,18 @@ export class CentersController {
         @Body() payload: UpdateCenterDto,
     ) {
         return this.centerService.updateCenter(id, payload);
+    }
+
+    @ApiOperation({
+        summary: `${Roles.superadmin}`
+    })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.superadmin)
+    @Delete(':id')
+    deleteCenter(
+        @Param('id', ParseIntPipe) id: number
+    ) {
+        return this.centerService.deleteCenter(id);
     }
 
 

@@ -1,8 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/database/prisma.service';
 import { CreateCreatorDto } from './dto/create.creator.dto';
 import { RedisService } from '@/common/redis/redis.service';
 import argon from "argon2"
+import { Roles } from '../../../generated/prisma/enums';
+import { UpdateCreatorDto } from './dto/update.creator.dto';
 
 @Injectable()
 export class CreatorsService {
@@ -32,6 +34,26 @@ export class CreatorsService {
         }
     }
 
+    async getCreatorById(id: number) {
+        const creator = await this.prisma.creator.findUnique({
+            where: {
+                id
+            },
+            omit: {
+                password: true
+            }
+        });
+
+        if (!creator) {
+            throw new NotFoundException('Creator not found');
+        }
+
+        return {
+            success: true,
+            data: creator
+        };
+    }
+
     async createCreator(payload : CreateCreatorDto){
         let existOtp = await this.redisService.get(payload.email)
 
@@ -57,5 +79,61 @@ export class CreatorsService {
             message:"User created"
         }
         
+    }
+
+    async updateCreator(id: number, payload: UpdateCreatorDto) {
+        const creator = await this.prisma.creator.findUnique({
+            where: {
+                id
+            }
+        });
+
+        if (!creator) {
+            throw new NotFoundException('Creator not found');
+        }
+
+        const updatedCreator = await this.prisma.creator.update({
+            where: {
+                id
+            },
+            data: {
+                ...payload,
+                ...(payload.password && {
+                    password: await argon.hash(payload.password)
+                })
+            },
+            omit: {
+                password: true
+            }
+        });
+
+        return {
+            success: true,
+            message: 'Creator updated successfully!',
+            data: updatedCreator
+        };
+    }
+
+    async deleteCreator(id: number) {
+        const creator = await this.prisma.creator.findUnique({
+            where: {
+                id
+            }
+        });
+
+        if (!creator) {
+            throw new NotFoundException('Creator not found');
+        }
+
+        await this.prisma.creator.delete({
+            where: {
+                id
+            }
+        });
+
+        return {
+            success: true,
+            message: 'Creator deleted successfully!'
+        };
     }
 }
