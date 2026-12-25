@@ -27,6 +27,19 @@ export class BranchesController {
         return this.branchService.getMyBranches(req.user);
     }
 
+    @ApiOperation({
+        summary: `${Roles.creator},${Roles.admin}`,
+    })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.creator, Roles.admin)
+    @Get(':id')
+    getBranchById(
+        @Param('id', ParseIntPipe) id: number,
+        @Req() req: Request & { user: { center_id: number } },
+    ) {
+        return this.branchService.getBranchById(id, req.user);
+    }
+
 
     @ApiOperation({
         summary:`${Roles.creator},${Roles.admin}`

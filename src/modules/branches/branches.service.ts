@@ -22,6 +22,26 @@ export class BranchesService {
         }
     }
 
+
+    async getBranchById(id: number,user: { center_id: number },) {
+        const branch = await this.prisma.branch.findFirst({
+            where: {
+                id,
+                center_id: user.center_id,
+                status: 'active',
+            },
+        });
+
+        if (!branch) {
+            throw new NotFoundException('Branch not found');
+        }
+
+        return {
+            success: true,
+            data: branch,
+        };
+    }
+    
     
     async createBranch(payload : CreateBranchDto, user:{center_id : number}){
         let existBranch = await this.prisma.branch.findFirst({
@@ -50,7 +70,6 @@ export class BranchesService {
             message:"Branch created!"
         }
     }
-
 
 
     async updateBranch(
